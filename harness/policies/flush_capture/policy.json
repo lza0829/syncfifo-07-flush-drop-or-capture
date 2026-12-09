@@ -1,0 +1,25 @@
+{
+  "id": "flush_capture",
+  "face": "capture",
+  "title": "倒出捕获档：冲洗当拍后队集变空，原队字节按原序完整进入冲出捕获账",
+  "fixture": "flush_isolation_v1",
+  "fixture_truth": "data/fixtures/flush_fixture.txt",
+  "runner": "scripts/run_flush_policy.sh",
+  "runner_args": ["capture"],
+  "log": "data/runs/flush_capture.log",
+  "account": "data/runs/flush_capture.account",
+  "vcd": "data/runs/flush_capture.vcd",
+  "pass_banner": "FLUSH_CAPTURE_PASS",
+  "fail_banner": "FLUSH_CAPTURE_FAIL",
+  "opposite": "flush_drop",
+  "fate": "captured_ordered",
+  "require_capture_bytes": true,
+  "contract": [
+    "FLUSH_EDGE 钉在波形节选的确定 cycle/time 上，且与弃置档同沿同 cycle",
+    "冲洗当拍后主对拍在队集合必须变空（POST_FLUSH level=0 empty=1）",
+    "原队字节必须按原序、完整出现在 CAPTURE_LEDGER 与冲出捕获账文件中",
+    "捕获账与日志台账必须逐笔一致（idx/data/last）",
+    "冲洗沿同拍写入的幽灵字节（EE）不得进入捕获账或任何交付账",
+    "乙队列捕获账只含乙自己的冲洗字节，不得串入甲队列字节"
+  ]
+}

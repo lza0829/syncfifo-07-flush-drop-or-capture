@@ -5,8 +5,13 @@ OUT="$ROOT/data/runs"
 mkdir -p "$OUT"
 cd "$ROOT"
 
+# User-local EDA prefix fallback (no-op in the Docker image with system tools).
+. "$ROOT/scripts/toolenv.sh"
+
+command -v yosys >/dev/null 2>&1 || { echo "FATAL: yosys not found in PATH"; exit 127; }
+
 yosys -Q -p "
-  read_verilog -I rtl rtl/fifo_mem.v rtl/fifo_ptr.v rtl/fifo_flags.v rtl/sync_fifo.v
+  read_verilog -I rtl rtl/fifo_mem.v rtl/fifo_ptr.v rtl/fifo_flags.v rtl/fifo_capture.v rtl/sync_fifo.v
   hierarchy -check -top sync_fifo
   proc; opt; fsm; opt; memory; opt
   check -assert

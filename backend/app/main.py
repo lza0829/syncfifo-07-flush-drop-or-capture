@@ -87,3 +87,15 @@ def api_suite():
 @app.get("/api/contrast")
 def api_contrast():
     return ui_only(suite.contrast_view())
+
+
+@app.get("/api/flush")
+def api_flush():
+    """Read the latest drop/capture flush-policy evaluation (no re-run)."""
+    return ui_only(suite.flush_view())
+
+
+@app.post("/api/flush")
+def api_flush_run():
+    """Run both flush policy faces on the shared fixture and evaluate."""
+    return ui_only(suite.run_flush())

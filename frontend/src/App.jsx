@@ -14,6 +14,7 @@ async function api(path, opts) {
 const NAV = [
   ["/", "器件一览"],
   ["/wave", "波形节选"],
+  ["/flush", "冲洗政策"],
   ["/scoreboard", "读写对拍"],
   ["/flags", "满空灯位"],
   ["/levels", "水位刻度"],
@@ -117,6 +118,24 @@ function WavePage() {
   );
 }
 
+function FlushPage() {
+  const { data, err, busy, load } = useUi("/api/flush", [], "POST");
+  return (
+    <Board
+      title="冲洗政策"
+      data={data}
+      err={err}
+      busy={busy}
+      onRefresh={load}
+      extra={
+        <button type="button" disabled={busy} onClick={load}>
+          {busy ? "双档仿真核对中…" : "跑冲洗双档"}
+        </button>
+      }
+    />
+  );
+}
+
 function ScorePage() {
   const { data, err, busy, load } = useUi("/api/scoreboard");
   return <Board title="读写对拍" data={data} err={err} busy={busy} onRefresh={load} />;
@@ -206,6 +225,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<CatalogPage />} />
         <Route path="/wave" element={<WavePage />} />
+        <Route path="/flush" element={<FlushPage />} />
         <Route path="/scoreboard" element={<ScorePage />} />
         <Route path="/flags" element={<FlagsPage />} />
         <Route path="/levels" element={<LevelsPage />} />

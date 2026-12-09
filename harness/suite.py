@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import List
 
-from harness import level_table, synth_parse, wave_parse
+from harness import flush_policy, level_table, synth_parse, wave_parse
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "data" / "runs"
@@ -29,6 +29,11 @@ def _run(script: str) -> tuple[bool, str]:
 def run_simulation() -> dict:
     ok, log = _run("run_sim.sh")
     lines = [ln for ln in log.splitlines() if ln.strip()][-14:]
+    # run_sim.sh just regenerated the two flush policy logs; parse the
+    # independent dual-face contract for the wave excerpt surface.
+    flush = flush_policy.evaluate(run=False)
+    flush_pin = "双档冲洗沿已钉选（同 cycle 对齐）" if flush["ok"] else "冲洗双档未闭合"
+    lines.append(f"冲洗沿钉选：{flush_pin}")
     return {
         "title": "波形节选",
         "summary": "六组激励与水位刻度激励均通过" if ok else "波形节选未通过",
@@ -38,10 +43,11 @@ def run_simulation() -> dict:
             "rows": [
                 ["主激励", "通过" if ok else "失败"],
                 ["水位刻度激励", "通过" if ok else "失败"],
+                ["冲洗双档沿", "通过" if flush["ok"] else "失败/未跑"],
                 ["标记", wave_parse.sim_banner()],
             ],
         },
-        "ok": ok,
+        "ok": ok and flush["ok"],
         "log": log,
     }
 
@@ -165,20 +171,33 @@ def contrast_view() -> dict:
     }
 
 
+def flush_view() -> dict:
+    """Parse the latest drop/capture logs into the policy observation board."""
+    return flush_policy.view_from_logs()
+
+
+def run_flush() -> dict:
+    """Re-run both flush policy faces and return the evaluated board."""
+    return flush_policy.run_and_view()
+
+
 def run_suite() -> dict:
     sim = run_simulation()
     syn = run_synth()
     board = scoreboard_view()
     flags = flags_view()
     levels = level_view()
+    flush = flush_view()
     parts: List[str] = [
         f"波形节选：{'过' if sim['ok'] else '否'}",
         f"综合体检：{'过' if syn['ok'] else '否'}",
         f"读写对拍：{'过' if board['ok'] else '否'}",
         f"满空灯位：{'过' if flags['ok'] else '否'}",
         f"水位刻度：{'过' if levels['ok'] else '否'}",
+        f"冲洗双档：{'过' if flush['ok'] else '否'}",
     ]
-    ok = bool(sim["ok"] and syn["ok"] and board["ok"] and flags["ok"] and levels["ok"])
+    ok = bool(sim["ok"] and syn["ok"] and board["ok"] and flags["ok"]
+              and levels["ok"] and flush["ok"])
     return {
         "title": "合取总评",
         "summary": "全部通过" if ok else "未全部通过",

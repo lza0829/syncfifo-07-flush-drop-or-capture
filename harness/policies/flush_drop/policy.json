@@ -1,0 +1,24 @@
+{
+  "id": "flush_drop",
+  "face": "drop",
+  "title": "弃置档：冲洗当拍后队集变空，被冲字节彻底消失",
+  "fixture": "flush_isolation_v1",
+  "fixture_truth": "data/fixtures/flush_fixture.txt",
+  "runner": "scripts/run_flush_policy.sh",
+  "runner_args": ["drop"],
+  "log": "data/runs/flush_drop.log",
+  "account": "data/runs/flush_drop.account",
+  "vcd": "data/runs/flush_drop.vcd",
+  "pass_banner": "FLUSH_DROP_PASS",
+  "fail_banner": "FLUSH_DROP_FAIL",
+  "opposite": "flush_capture",
+  "fate": "dropped",
+  "require_capture_bytes": false,
+  "contract": [
+    "FLUSH_EDGE 钉在波形节选的确定 cycle/time 上，且与捕获档同沿同 cycle",
+    "冲洗当拍后主对拍在队集合必须变空（POST_FLUSH level=0 empty=1）",
+    "被冲字节不得出现在 CAPTURE_LEDGER / 捕获账，也不得出现在任何 DELIVERY_LEDGER",
+    "冲洗沿同拍写入的幽灵字节（EE）在任何账中都不得出现",
+    "乙队列的水位、交付与捕获不受甲队列冲洗影响，反之亦然"
+  ]
+}

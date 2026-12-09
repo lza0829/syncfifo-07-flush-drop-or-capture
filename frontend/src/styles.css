@@ -179,6 +179,8 @@ td {
   text-align: left;
   padding: 0.45rem 0.35rem;
   border-bottom: 1px solid rgba(232, 196, 120, 0.12);
+  vertical-align: top;
+  word-break: break-word;
 }
 
 th {

@@ -1,0 +1,36 @@
+# Flush fixture truth table — flush_isolation_v1
+# Same stimulus/timing for both policy builds (flush_drop, flush_capture).
+# Byte tokens are hex (two digits). ROUND rows are the bytes resident in the
+# named queue at the flush edge, in original FIFO order (empty bytes = empty flush).
+# GHOST rows are writes driven on the SAME edge as a flush; they must never be
+# posted to the main delivery ledger or the capture account in either face.
+# DELIVERY rows are bytes that leave through the normal read path, grouped by
+# (queue, sequence) in order. The harness conserves every injected byte across
+# DELIVERY + flush fate and cross-checks the two policy logs/accounts.
+
+FIXTURE flush_isolation_v1
+
+GHOST q=A rid=1 bytes=EE
+
+# Flush rounds: q, round-id, pre-flush ordered queue bytes
+ROUND q=A rid=1 bytes=A0 A1 A2 A3 A4 A5 A6
+ROUND q=A rid=2 bytes=C0 C1 C2 C3 C4
+ROUND q=A rid=3 bytes=
+ROUND q=B rid=1 bytes=D0 D1 D2 D3
+
+# Normal delivery sequences (main scoreboard path)
+DELIVERY q=A seq=1 bytes=11 12 13
+DELIVERY q=A seq=2 bytes=1A
+DELIVERY q=A seq=3 bytes=2A
+DELIVERY q=B seq=1 bytes=21 22
+DELIVERY q=B seq=2 bytes=B0 B1 B2 B3 B4
+DELIVERY q=B seq=3 bytes=3A
+
+# Pinned flush edges expected in each policy log (same cycle alignment across faces).
+EDGE q=A rid=1
+EDGE q=A rid=2
+EDGE q=A rid=3
+EDGE q=B rid=1
+
+# Fixed drain window (cycles) after each flush edge; timeline must match across faces.
+WINDOW 16
